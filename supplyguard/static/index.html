@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SupplyGuard · Supply chain risk</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛡️</text></svg>">
+</head>
+<body>
+
+<header class="nav" aria-label="Main navigation">
+  <a class="brand" href="#overview">
+    <svg class="brand-mark" viewBox="0 0 32 36" aria-hidden="true">
+      <path d="M16 1 L30 6 V17 C30 26 23 32 16 35 C9 32 2 26 2 17 V6 Z" fill="none" stroke="currentColor" stroke-width="2.5"/>
+      <path d="M9 18 L14 23 L23 12" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    <span class="brand-name">SupplyGuard</span>
+  </a>
+
+  <nav>
+    <a href="#overview" data-page="overview">Overview</a>
+    <a href="#suppliers" data-page="suppliers">Suppliers</a>
+    <a href="#whatif" data-page="whatif">What-if simulator</a>
+  </nav>
+  <p class="nav-foot" id="navFoot">Loading data…</p>
+</header>
+
+<main id="main">
+  <div class="loading" id="loading">
+    <div class="loading-bar"></div>
+    <p>Running the analysis. This takes a few seconds the first time.</p>
+  </div>
+
+  <!-- ===================== OVERVIEW ===================== -->
+  <section class="page" id="overview">
+    <header class="hero">
+      <h1 id="heroTitle"></h1>
+      <p class="lede" id="heroLede"></p>
+    </header>
+    <div class="panel map-panel">
+      <div id="map" class="chart chart-map"></div>
+      <div class="legend-row" id="mapLegend"></div>
+    </div>
+    <dl class="figures" id="figures"></dl>
+    <div class="grid-2">
+      <div class="panel">
+        <h3>Risk score against actual disruptions</h3>
+        <p class="note">When the average risk score rises, real disruptions follow. That is the evidence the score works.</p>
+        <div id="trendChart" class="chart"></div>
+      </div>
+      <div class="panel">
+        <h3>Where each region's risk comes from</h3>
+        <p class="note">Average sub-score (0–100) by region for the latest month.</p>
+        <div id="heatChart" class="chart"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== SUPPLIERS ===================== -->
+  <section class="page" id="suppliers">
+    <header class="page-head">
+      <h1>Suppliers</h1>
+      <p class="lede">Sorted by priority: half the rule-based risk score, half the model's predicted chance of disruption next month. Select a supplier to see why.</p>
+    </header>
+    <div class="toolbar">
+      <input type="search" id="supSearch" placeholder="Search by name, country or ID" aria-label="Search suppliers">
+      <div class="chips" id="levelFilter" role="group" aria-label="Filter by risk level"></div>
+    </div>
+    <div class="split">
+      <div class="panel table-panel">
+        <table class="table" id="supTable">
+          <thead><tr><th>Supplier</th><th>Country</th><th>Level</th><th class="num">Score</th><th class="num">Chance of disruption</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div class="panel detail" id="supDetail">
+        <p class="empty">Select a supplier from the list to see its risk breakdown, history and recommended actions.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== WHAT-IF ===================== -->
+  <section class="page" id="whatif">
+    <header class="page-head">
+      <h1>What-if simulator</h1>
+      <p class="lede">Start from a real supplier, change the conditions, and watch the rule-based score and the logistic regression model react.</p>
+    </header>
+    <div class="toolbar">
+      <label class="field">Starting supplier <select id="wiSupplier"></select></label>
+      <button class="btn" id="wiReset" type="button">Reset to actual values</button>
+    </div>
+    <div class="whatif">
+      <div class="panel sliders" id="wiSliders"></div>
+      <div class="panel wi-result" id="wiResult"></div>
+    </div>
+  </section>
+
+  <!-- ===================== UNIT 1 ===================== -->
+  <section class="page unit" id="unit1">
+    <header class="page-head">
+      <p class="unit-tag">Unit 1: Introduction to data analytics</p>
+      <h1>Cleaning the data</h1>
+      <p class="objective">Understand the difference between quantitative and qualitative data and apply cleaning techniques to corrupted data. Create methods of data synthesis for missing data.</p>
+    </header>
+
+    <div class="panel">
+      <h3>Five sources, one table</h3>
+      <p class="note">Real supply chain data is spread across systems at different levels of detail. These are merged on supplier, country, month and quarter.</p>
+      <div id="u1Sources" class="sources"></div>
+    </div>
+
+    <div class="panel">
+      <h3>Types of data</h3>
+      <p class="note">Quantitative data is measured or counted. Qualitative data describes a category; ordinal categories have a natural order, nominal ones do not.</p>
+      <div class="table-wrap"><table class="table" id="u1Types"></table></div>
+    </div>
+
+    <div class="grid-2">
+      <div class="panel">
+        <h3>Problems found in the raw data</h3>
+        <div class="table-wrap"><table class="table" id="u1Problems"></table></div>
+      </div>
+      <div class="panel">
+        <h3>Missing values before cleaning</h3>
+        <div id="u1Missing" class="chart chart-sm"></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h3>Which imputation method fills gaps best?</h3>
+      <p class="note" id="u1ImpNote"></p>
+      <div class="grid-2 tight">
+        <div id="u1Imp" class="chart chart-sm"></div>
+        <div>
+          <h4>Cleaning steps applied</h4>
+          <ol class="steps" id="u1Log"></ol>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== UNIT 2 ===================== -->
+  <section class="page unit" id="unit2">
+    <header class="page-head">
+      <p class="unit-tag">Unit 2: Exploratory data analysis</p>
+      <h1>Exploring the data</h1>
+      <p class="objective">Apply techniques of decorrelation and variable selection.</p>
+    </header>
+
+    <div class="panel">
+      <h3>Univariate analysis</h3>
+      <div class="toolbar inner">
+        <label class="field">Variable <select id="u2Var"></select></label>
+        <div class="seg" id="u2Kind" role="group" aria-label="Chart type">
+          <button type="button" data-kind="histogram" class="on">Histogram</button>
+          <button type="button" data-kind="box">Box plot</button>
+          <button type="button" data-kind="violin">Violin plot</button>
+        </div>
+      </div>
+      <div class="grid-2 wide-left tight">
+        <div id="u2Uni" class="chart"></div>
+        <div>
+          <h4>Frequency distribution</h4>
+          <div class="table-wrap"><table class="table compact" id="u2Freq"></table></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h3>Bivariate analysis</h3>
+      <div class="toolbar inner">
+        <label class="field">X axis <select id="u2X"></select></label>
+        <label class="field">Y axis <select id="u2Y"></select></label>
+        <p class="stat-inline" id="u2XYStats"></p>
+      </div>
+      <div id="u2Scatter" class="chart"></div>
+    </div>
+
+    <div class="panel">
+      <h3>Multivariate analysis</h3>
+      <div class="seg" id="u2Matrix" role="group" aria-label="Matrix type">
+        <button type="button" data-m="corr" class="on">Correlation heatmap</button>
+        <button type="button" data-m="cov">Covariance heatmap</button>
+        <button type="button" data-m="pair">Pair plot</button>
+      </div>
+      <p class="note" id="u2MatrixNote"></p>
+      <div id="u2MatrixChart" class="chart chart-lg"></div>
+    </div>
+
+    <div class="panel">
+      <h3>Outlier detection and treatment</h3>
+      <p class="note">IQR rule: a value is an outlier if it lies below Q1 − 1.5×IQR or above Q3 + 1.5×IQR. Treatment used here is capping: outliers are pulled back to the nearest fence instead of being deleted.</p>
+      <div class="toolbar inner"><label class="field">Variable <select id="u2OutVar"></select></label></div>
+      <div class="grid-2 wide-left tight">
+        <div id="u2Out" class="chart"></div>
+        <dl class="kv" id="u2OutStats"></dl>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h3>Decorrelation and variable selection</h3>
+      <p class="note">Highly correlated features carry the same information twice. For every pair with |r| &gt; 0.75 we keep the one more related to next month's disruption and drop the other.</p>
+      <div class="grid-2 tight">
+        <div>
+          <div class="table-wrap"><table class="table compact" id="u2Decor"></table></div>
+          <h4>Selected variables</h4>
+          <div class="chip-list" id="u2Selected"></div>
+        </div>
+        <div>
+          <h4>Principal component analysis</h4>
+          <p class="note" id="u2PcaNote"></p>
+          <div id="u2Pca" class="chart chart-sm"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== UNIT 3 ===================== -->
+  <section class="page unit" id="unit3">
+    <header class="page-head">
+      <p class="unit-tag">Unit 3: Descriptive analytics</p>
+      <h1>Describing the data</h1>
+      <p class="objective">Analyse data through statistical methods. Create visualisations of data to bring out specific characteristics.</p>
+    </header>
+
+    <div class="panel">
+      <h3>Summary statistics</h3>
+      <div class="table-wrap"><table class="table compact" id="u3Summary"></table></div>
+    </div>
+
+    <div class="grid-2">
+      <div class="panel"><h3>Average risk score by category</h3><div id="u3Bar" class="chart"></div></div>
+      <div class="panel"><h3>Suppliers by risk level, latest month</h3><div id="u3Pie" class="chart"></div></div>
+    </div>
+    <div class="grid-2">
+      <div class="panel"><h3>Monthly trend</h3><div id="u3Line" class="chart"></div></div>
+      <div class="panel"><h3>Disruption rate by region</h3><div id="u3Bar2" class="chart"></div></div>
+    </div>
+
+    <div class="panel">
+      <h3>Dendrogram: which countries behave alike?</h3>
+      <p class="note">Hierarchical clustering (Ward linkage) on each country's average delay, defects, stability, weather, credit and risk. Countries that join low on the tree have similar risk profiles.</p>
+      <div class="grid-2 wide-left tight">
+        <div id="u3Dendro" class="chart chart-lg"></div>
+        <div id="u3Clusters"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== UNIT 4 ===================== -->
+  <section class="page unit" id="unit4">
+    <header class="page-head">
+      <p class="unit-tag">Unit 4: Diagnostic analytics</p>
+      <h1>Testing causes</h1>
+      <p class="objective">Understand the root causes of events and outcomes using hypothesis testing: t-test, ANOVA and chi-square.</p>
+    </header>
+    <p class="lede narrow" id="u4Intro"></p>
+    <div id="u4Tests" class="tests"></div>
+
+    <div class="panel">
+      <h3>Root cause of disruptions</h3>
+      <p class="note" id="u4RootNote"></p>
+      <div class="grid-2 tight">
+        <div id="u4Root" class="chart"></div>
+        <div id="u4Compare" class="chart"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== UNIT 5 ===================== -->
+  <section class="page unit" id="unit5">
+    <header class="page-head">
+      <p class="unit-tag">Unit 5: Predictive analytics</p>
+      <h1>Predicting disruption</h1>
+      <p class="objective">Understand regression and classification techniques.</p>
+    </header>
+
+    <div class="panel">
+      <h3>Features and labels</h3>
+      <p class="note" id="u5FLNote"></p>
+      <div class="fl">
+        <div><h4>Features (X)</h4><div class="chip-list" id="u5Features"></div></div>
+        <div class="fl-arrow" aria-hidden="true">
+          <svg viewBox="0 0 60 24"><path d="M2 12 H52 M44 4 L54 12 L44 20" fill="none" stroke="currentColor" stroke-width="2.5"/></svg>
+        </div>
+        <div><h4>Label (y)</h4><div class="chip-list"><span class="chip label">disruption_next_month (0 or 1)</span></div></div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="panel">
+        <h3>Simple linear regression</h3>
+        <p class="eq" id="u5SimpleEq"></p>
+        <p class="note" id="u5SimpleNote"></p>
+        <div id="u5Simple" class="chart"></div>
+      </div>
+      <div class="panel">
+        <h3>Multiple linear regression</h3>
+        <p class="note" id="u5MultiNote"></p>
+        <div class="table-wrap"><table class="table compact" id="u5Coef"></table></div>
+        <div id="u5Multi" class="chart chart-sm"></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h3>Classification: logistic regression vs SVM</h3>
+      <p class="note" id="u5ClfNote"></p>
+      <div class="table-wrap"><table class="table" id="u5Metrics"></table></div>
+      <div class="grid-3">
+        <div id="u5Roc" class="chart"></div>
+        <div id="u5CmLog" class="chart"></div>
+        <div id="u5CmSvm" class="chart"></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h3>What drives the logistic regression?</h3>
+      <p class="note">Standardised coefficients. Positive values push the chance of disruption up; negative values pull it down. A few signs look backwards (more delay lowering the chance, for example) because highly correlated features share the credit between them. That is the problem Unit 2's variable selection solves.</p>
+      <div id="u5LogCoef" class="chart chart-lg"></div>
+    </div>
+  </section>
+</main>
+
+<script src="js/plotly.min.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

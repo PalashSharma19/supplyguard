@@ -1,0 +1,8 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(ls -d /Applications/*Chrome* /Applications/*Edge* /Applications/Chromium* 2>/dev/null; which npx playwright 2>/dev/null)",
+      "Read(//Applications/**)"
+    ]
+  }
+}
